@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0a0a1a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Lab Reports" />
+  <title>Reporte de trabajos del Laboratorio</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-deep:    #04040f;
+      --bg-mid:     #0c0c24;
+      --accent1:    #5b4bfa;
+      --accent2:    #7c3aed;
+      --accent3:    #a855f7;
+      --glow:       rgba(91, 75, 250, 0.45);
+      --glow2:      rgba(168, 85, 247, 0.3);
+      --text-main:  #f0eeff;
+      --text-sub:   #8b82c4;
+      --glass-bg:   rgba(255,255,255,0.05);
+      --glass-bd:   rgba(255,255,255,0.09);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg-deep);
+      color: var(--text-main);
+    }
+
+    /* ── Animated Background ── */
+    .bg {
+      position: fixed; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 10%, rgba(91,75,250,0.18) 0%, transparent 65%),
+        radial-gradient(ellipse 60% 50% at 80% 80%, rgba(168,85,247,0.15) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 40% at 50% 50%, rgba(124,58,237,0.08) 0%, transparent 70%),
+        var(--bg-deep);
+    }
+
+    /* Noise grain overlay */
+    .bg::after {
+      content: '';
+      position: absolute; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      background-size: 180px 180px;
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    /* Floating orbs */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(70px);
+      animation: drift 12s ease-in-out infinite alternate;
+      pointer-events: none; z-index: 0;
+    }
+    .orb1 { width:320px; height:320px; background:var(--glow); top:-80px; left:-60px; animation-duration:14s; }
+    .orb2 { width:260px; height:260px; background:var(--glow2); bottom:-60px; right:-40px; animation-duration:10s; animation-delay:-5s; }
+    .orb3 { width:180px; height:180px; background:rgba(91,75,250,0.2); top:40%; left:60%; animation-duration:18s; animation-delay:-3s; }
+
+    @keyframes drift {
+      from { transform: translate(0,0) scale(1); }
+      to   { transform: translate(30px, 20px) scale(1.08); }
+    }
+
+    /* ── Layout ── */
+    .shell {
+      position: relative; z-index: 1;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 60px 24px 40px;
+    }
+
+    /* ── Header ── */
+    .header {
+      text-align: center;
+      animation: fadeUp 0.8s ease both;
+    }
+    .header-eyebrow {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent3);
+      margin-bottom: 10px;
+      opacity: 0.85;
+    }
+    .header-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(22px, 6vw, 30px);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #c4b5fd 0%, #818cf8 50%, #a78bfa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      max-width: 280px;
+    }
+
+    /* ── Icon Grid Center ── */
+    .grid-area {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    /* ── App Icon ── */
+    .app-icon-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      animation: fadeUp 0.9s ease 0.15s both;
+    }
+
+    .app-btn {
+      position: relative;
+      width: 100px;
+      height: 100px;
+      border: none;
+      cursor: pointer;
+      background: none;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .icon-bg {
+      width: 100%;
+      height: 100%;
+      border-radius: 26px;
+      background: linear-gradient(145deg, #5b4bfa 0%, #7c3aed 50%, #a855f7 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.12),
+        0 8px 32px rgba(91,75,250,0.55),
+        0 2px 8px rgba(0,0,0,0.4);
+      transition: transform 0.18s cubic-bezier(.34,1.56,.64,1), box-shadow 0.18s ease;
+    }
+
+    .app-btn:active .icon-bg {
+      transform: scale(0.92);
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.12),
+        0 4px 16px rgba(91,75,250,0.45);
+    }
+
+    /* Shine sweep */
+    .icon-bg::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 26px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.18) 0%, transparent 55%);
+      pointer-events: none;
+    }
+
+    /* Pulse ring */
+    .icon-bg::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 32px;
+      border: 1.5px solid rgba(168,85,247,0.35);
+      animation: pulse-ring 3s ease-in-out infinite;
+    }
+
+    @keyframes pulse-ring {
+      0%, 100% { opacity: 0.4; transform: scale(1); }
+      50%       { opacity: 0.9; transform: scale(1.04); }
+    }
+
+    /* ── Icon SVG ── */
+    .icon-svg {
+      width: 52px;
+      height: 52px;
+      position: relative; z-index: 1;
+    }
+
+    /* ── Label ── */
+    .app-label {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-main);
+      text-align: center;
+      max-width: 120px;
+      line-height: 1.35;
+      letter-spacing: 0.01em;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.8);
+    }
+
+    /* ── Notification badge ── */
+    .badge {
+      position: absolute;
+      top: -5px; right: -5px;
+      width: 20px; height: 20px;
+      background: #ef4444;
+      border-radius: 50%;
+      border: 2px solid var(--bg-deep);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 700;
+      color: white;
+      z-index: 5;
+    }
+
+    /* ── Status Dots ── */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      animation: fadeUp 1s ease 0.35s both;
+    }
+    .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--glass-bd);
+      transition: background 0.3s;
+    }
+    .dot.active { background: var(--accent1); box-shadow: 0 0 8px var(--glow); }
+
+    /* ── Bottom Install Banner ── */
+    .install-banner {
+      width: 100%;
+      max-width: 320px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-bd);
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      animation: fadeUp 1s ease 0.5s both;
+      cursor: pointer;
+    }
+    .install-banner.hidden { display: none; }
+    .install-icon {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent1), var(--accent3));
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      font-size: 18px;
+    }
+    .install-text { flex: 1; }
+    .install-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 13px; font-weight: 700;
+      color: var(--text-main);
+    }
+    .install-sub {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 1px;
+    }
+    .install-arrow {
+      color: var(--accent3);
+      font-size: 18px;
+    }
+
+    /* ── Animations ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: 100px; left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(91,75,250,0.92);
+      color: white;
+      padding: 10px 22px;
+      border-radius: 50px;
+      font-size: 13px;
+      font-weight: 500;
+      backdrop-filter: blur(12px);
+      opacity: 0;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 999;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<div class="shell">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-eyebrow">Sistema Interno</div>
+    <div class="header-title">Reporte de trabajos del Laboratorio</div>
+  </div>
+
+  <!-- App Icons -->
+  <div class="grid-area">
+    <div class="app-icon-wrap">
+      <button class="app-btn" onclick="openApp()" aria-label="Abrir Reporte de Laboratorio">
+        <div class="icon-bg">
+          <!-- Lab / Flask SVG icon -->
+          <svg class="icon-svg" viewBox="0 0 52 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <!-- Metallic ring gradient -->
+              <radialGradient id="ringGrad" cx="50%" cy="35%" r="55%">
+                <stop offset="0%"   stop-color="#ffffff" stop-opacity="0.95"/>
+                <stop offset="30%"  stop-color="#c0c8d8"/>
+                <stop offset="60%"  stop-color="#7a8a9e"/>
+                <stop offset="100%" stop-color="#3a4a5e"/>
+              </radialGradient>
+              <!-- Inner ring -->
+              <radialGradient id="ringInner" cx="50%" cy="40%" r="50%">
+                <stop offset="0%"   stop-color="#1a2a3e"/>
+                <stop offset="100%" stop-color="#0a1525"/>
+              </radialGradient>
+              <!-- Tooth gradient blue/white -->
+              <linearGradient id="toothGrad" x1="30%" y1="0%" x2="70%" y2="100%">
+                <stop offset="0%"   stop-color="#e8f4ff"/>
+                <stop offset="40%"  stop-color="#90c8f0"/>
+                <stop offset="100%" stop-color="#2a7abf"/>
+              </linearGradient>
+              <!-- Blue glow -->
+              <radialGradient id="blueGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%"   stop-color="#3a9be8" stop-opacity="0.5"/>
+                <stop offset="100%" stop-color="#1a5aab" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+
+            <!-- Outer metallic ring -->
+            <circle cx="26" cy="24" r="20" fill="url(#ringGrad)"/>
+            <!-- Ring shadow inner edge -->
+            <circle cx="26" cy="24" r="17" fill="url(#ringInner)"/>
+            <!-- Blue glow behind tooth -->
+            <circle cx="26" cy="23" r="13" fill="url(#blueGlow)"/>
+
+            <!-- Tooth shape -->
+            <path d="M26 11
+                     C22 11 17.5 13.5 17.5 19
+                     C17.5 23 19 25.5 19 28.5
+                     C19 33 20.5 40 23 40
+                     C24.5 40 25 38 25.5 35.5
+                     C25.8 33.5 26.2 33.5 26.5 35.5
+                     C27 38 27.5 40 29 40
+                     C31.5 40 33 33 33 28.5
+                     C33 25.5 34.5 23 34.5 19
+                     C34.5 13.5 30 11 26 11Z"
+                  fill="url(#toothGrad)"
+                  stroke="rgba(255,255,255,0.4)"
+                  stroke-width="0.5"/>
+            <!-- Tooth shine left -->
+            <path d="M20.5 15 C21 13.5 23 12.5 24.5 12.5"
+                  stroke="rgba(255,255,255,0.8)" stroke-width="1.2" stroke-linecap="round"/>
+            <!-- Tooth groove center -->
+            <line x1="26" y1="20" x2="26" y2="30"
+                  stroke="rgba(255,255,255,0.25)" stroke-width="0.8" stroke-linecap="round"/>
+            <!-- Shine dot -->
+            <circle cx="21.5" cy="17" r="1.2" fill="rgba(255,255,255,0.6)"/>
+
+            <!-- Metallic ring highlight arc -->
+            <path d="M10 18 A17 17 0 0 1 30 7"
+                  stroke="rgba(255,255,255,0.6)" stroke-width="1.5"
+                  stroke-linecap="round" fill="none"/>
+
+            <!-- Text: Oral Perú -->
+            <text x="26" y="47" text-anchor="middle"
+                  font-family="Georgia, serif" font-style="italic"
+                  font-size="5.2" font-weight="bold"
+                  fill="#5ab4f0" letter-spacing="0.3">Oral Perú</text>
+          </svg>
+        </div>
+      </button>
+      <span class="app-label">Reportes<br>Lab</span>
+    </div>
+  </div>
+
+  <!-- Page dots -->
+  <div class="status-bar">
+    <div class="dot"></div>
+    <div class="dot active"></div>
+    <div class="dot"></div>
+  </div>
+
+  <!-- Install Banner -->
+  <div class="install-banner hidden" id="installBanner" onclick="installPWA()">
+    <div class="install-icon">📲</div>
+    <div class="install-text">
+      <div class="install-title">Instalar en pantalla</div>
+      <div class="install-sub">Acceso rápido desde tu dispositivo</div>
+    </div>
+    <div class="install-arrow">›</div>
+  </div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">Abriendo aplicación…</div>
+
+<script>
+  const APP_URL = 'https://script.google.com/macros/s/AKfycbz0RIDEzEhq4Yg21VrQzRWVA-eKfrdG_6wCVWtbtoh8_FItKv_W4Uhd1gS_A1lmr3Z6_g/exec';
+
+  function openApp() {
+    showToast('Abriendo aplicación…');
+    setTimeout(() => { window.open(APP_URL, '_blank'); }, 400);
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // ── PWA Install Prompt ──
+  let deferredPrompt;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById('installBanner').classList.remove('hidden');
+  });
+
+  function installPWA() {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(choice => {
+      if (choice.outcome === 'accepted') showToast('¡App instalada! 🎉');
+      deferredPrompt = null;
+      document.getElementById('installBanner').classList.add('hidden');
+    });
+  }
+
+  // ── Service Worker (PWA offline) ──
+  if ('serviceWorker' in navigator) {
+    const swCode = `
+      const CACHE = 'lab-pwa-v1';
+      self.addEventListener('install', e => {
+        e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/'])));
+        self.skipWaiting();
+      });
+      self.addEventListener('fetch', e => {
+        e.respondWith(
+          fetch(e.request).catch(() => caches.match(e.request))
+        );
+      });
+    `;
+    const blob = new Blob([swCode], { type: 'application/javascript' });
+    const swURL = URL.createObjectURL(blob);
+    navigator.serviceWorker.register(swURL).catch(() => {});
+  }
+
+  // ── Web App Manifest (inline) ──
+  const manifest = {
+    name: 'Reporte de trabajos del Laboratorio',
+    short_name: 'Reportes Lab',
+    description: 'Sistema de reportes del laboratorio',
+    start_url: '.',
+    display: 'standalone',
+    background_color: '#04040f',
+    theme_color: '#5b4bfa',
+    orientation: 'portrait',
+    icons: [
+      { src: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="%235b4bfa"/><text y="130" x="50" font-size="110">🧪</text></svg>', sizes: '192x192', type: 'image/svg+xml' },
+      { src: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="100" fill="%235b4bfa"/><text y="360" x="100" font-size="300">🧪</text></svg>', sizes: '512x512', type: 'image/svg+xml' }
+    ]
+  };
+  const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+  const manifestURL = URL.createObjectURL(manifestBlob);
+  const link = document.createElement('link');
+  link.rel = 'manifest'; link.href = manifestURL;
+  document.head.appendChild(link);
+</script>
+</body>
+</html>
